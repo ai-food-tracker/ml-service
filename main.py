@@ -3,8 +3,9 @@ import json
 import torch
 import torch.nn as nn
 from fastapi import FastAPI, File, UploadFile
-from PIL import Image
+from PIL import Image, ImageOps
 from torchvision import models, transforms
+
 
 app = FastAPI()
 
@@ -32,7 +33,8 @@ def health():
 
 @app.post("/predict")
 async def predict(file: UploadFile = File(...)):
-    image = Image.open(io.BytesIO(await file.read())).convert("RGB")
+    image = Image.open(io.BytesIO(await file.read()))
+    image = ImageOps.exif_transpose(image).convert("RGB")
     x = preprocess(image).unsqueeze(0)
 
     with torch.no_grad():
